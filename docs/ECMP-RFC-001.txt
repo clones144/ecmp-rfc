@@ -1,0 +1,159 @@
+RFC: Emotional Context Modulation Protocol (ECMP)
+Adaptive Throughput Control for Human–AI Interaction
+
+Status: Draft
+Author: Glen (Glendon) + ChatGPT
+Date: 2026-03-27
+Category: Middleware / AI Interaction Protocol
+
+1. Abstract
+
+The Emotional Context Modulation Protocol (ECMP) defines a standardized middleware layer for regulating the tempo, scope, and delivery of AI-generated responses based on measured human interaction patterns.
+
+Rather than optimizing for maximum model throughput, ECMP enforces human-compatible communication rates, reducing cognitive overload and increasing trust.
+
+The protocol introduces a telemetry model for measuring interaction tempo, a control model for regulating response pacing, and a compliance model for tool compatibility.
+
+2. Motivation
+
+Modern AI systems generate responses at speeds far exceeding human comprehension. This mismatch leads to cognitive overload, reduced trust, and eventual abandonment of AI-assisted workflows.
+
+Current systems optimize for token throughput, latency, and model capability. ECMP introduces a missing constraint: the human absorption rate.
+
+The central premise is that AI systems must adapt to the pace of human understanding, not the other way around.
+
+3. Design Principles
+
+Human Tempo First: Output rate must match user comprehension rather than model capability.
+
+Passive Measurement: The system should infer user tempo without requiring explicit input.
+
+Deterministic Control: Behavior must be reproducible from telemetry signals.
+
+Tool Compatibility Enforcement: Non-compliant tools must be rejected automatically.
+
+Separation of Concerns: ECMP governs tempo and interaction; tool routers govern capability and execution.
+
+4. Key Definitions
+
+Response Assimilation Interval (RAI):
+The time between the end of an AI response and the user’s next action. Measured in milliseconds. This is the primary signal for comprehension speed and cognitive load.
+
+Cognitive Load Estimate:
+A derived metric (low, medium, high) based on RAI trends, interruptions, and clarification requests.
+
+Output Tempo:
+The rate at which information is delivered, controlled through token limits, chunking, and pacing delays.
+
+5. Protocol Architecture
+
+User ↔ ECM ↔ Model/Tools
+
+The ECMP layer sits between the human and all AI subsystems, regulating communication flow.
+
+6. Telemetry Schema (Read-Only)
+
+session_id: string
+timestamp: ISO-8601
+
+tempo:
+  rai_ms: integer
+  user_input_rate_cps: float
+  avg_response_latency_ms: integer
+
+cognitive_load:
+  estimated_level: low | medium | high
+  confidence: 0.0–1.0
+
+interaction_state:
+  mode: reading | typing | idle
+  interruptions: integer
+  clarification_requests: integer
+
+7. Control Schema (Enforcement Layer)
+
+route: local | remote | hybrid
+effort: low | medium | high
+
+output_policy:
+  max_tokens: integer
+  chunking: boolean
+  chunk_size: integer
+  pause_between_chunks_ms: integer
+
+interaction_policy:
+  clarify_if_uncertain: boolean
+  ask_before_expanding: boolean
+
+constraints:
+  max_latency_ms: integer
+  max_tokens_total: integer
+  interruptible: boolean
+
+safety:
+  overload_risk: none | low | moderate | high
+
+8. Tool & Speed Protocol (TSP)
+
+All tools must declare compatibility metadata.
+
+Tool declaration fields:
+  tool_name: string
+  latency_profile: low | medium | high
+  response_size: small | medium | large
+  streaming: boolean
+  interruptible: boolean
+  chunkable: boolean
+
+A tool is ECMP-compliant if it supports chunking or bounded output, is interruptible, and declares its latency profile.
+
+The ECM must reject tools that produce unbounded output, cannot be interrupted, cannot be chunked, or exceed current cognitive constraints.
+
+9. Core Algorithm (Reference Behavior)
+
+If RAI decreases, increase output density.
+If RAI increases, reduce output density.
+
+If both RAI and clarification requests increase, set overload risk to high.
+
+High cognitive load results in smaller chunks and longer pauses.
+Low cognitive load allows larger, faster responses.
+
+10. Example Behavior
+
+High cognitive load:
+  max_tokens reduced
+  chunking enabled
+  small chunk size
+  longer pauses between chunks
+
+Low cognitive load:
+  larger responses
+  chunking optional or disabled
+
+11. Security and Trust Considerations
+
+ECMP reduces cognitive overload attacks and prevents information flooding by unbounded tools. It enables predictable and controlled AI behavior under varying user conditions.
+
+12. Implementation Notes
+
+ECMP can be implemented as a local daemon, embedded middleware library, browser extension, or agent wrapper.
+
+Telemetry may be exposed via localhost port, IPC socket, or internal API.
+
+13. Future Work
+
+Standard ECM ports for inter-agent communication
+Integration with Model Context Protocol (MCP)
+Adaptive learning of user tempo across sessions
+Cross-session personalization profiles
+
+14. Conclusion
+
+ECMP reframes AI optimization from maximizing output speed to optimizing human understanding.
+
+It establishes a foundation for trustworthy interaction, sustainable collaboration, and interoperable AI systems.
+
+15. One-Line Summary
+
+ECMP ensures that AI communicates at a rate humans can understand, not at a rate machines can produce.
